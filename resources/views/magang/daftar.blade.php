@@ -891,7 +891,7 @@
                         <div class="section-icon"><i class="fa-solid fa-building-columns"></i></div>
                         <div class="section-head-text">
                             <h3>2. Asal Institusi & Rencana Penempatan</h3>
-                            <p>Tentukan asal perguruan tinggi / sekolah, program studi, dan divisi yang dituju.</p>
+                            <p>Tentukan asal perguruan tinggi / sekolah, program studi, dan rencana jadwal magang. Penempatan bidang/divisi akan ditentukan oleh pihak PLTU Adipala.</p>
                         </div>
                     </div>
 
@@ -938,21 +938,6 @@
                                        value="{{ old('nama_jurusan_baru') }}" placeholder="Misal: D4 Teknik Mesin Pembangkit">
                                 @error('nama_jurusan_baru')<p class="error-text">{{ $message }}</p>@enderror
                             </div>
-                        </div>
-
-                        <!-- Divisi Dituju -->
-                        <div class="form-group col-span-2">
-                            <label for="select_divisi" class="form-label">Divisi Penempatan yang Dituju <span class="req-star">*</span></label>
-                            <select name="divisi_id" id="select_divisi" class="js-select" required>
-                                <option value="" disabled {{ old('divisi_id') ? '' : 'selected' }}>Pilih divisi tujuan di PLTU Adipala</option>
-                                @foreach($divisi as $d)
-                                    <option value="{{ $d->id_divisi }}" {{ old('divisi_id') == $d->id_divisi ? 'selected' : '' }}>
-                                        {{ $d->nama_divisi }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <span class="input-hint">Pilih divisi yang paling relevan dengan bidang keahlian atau topik penelitian Anda.</span>
-                            @error('divisi_id')<p class="error-text">{{ $message }}</p>@enderror
                         </div>
 
                         <!-- Tanggal Mulai -->
@@ -1490,5 +1475,8 @@
         targets.forEach(function (el) { io.observe(el); });
     })();
     </script>
+
+    <!-- Virtual Assistant Chatbot Widget -->
+    @include('components.chatbot-widget')
 </body>
 </html>

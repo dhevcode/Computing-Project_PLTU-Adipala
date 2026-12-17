@@ -12,7 +12,6 @@ use App\Models\Mahasiswa;
 use App\Models\PengajuanMagang;
 use App\Models\Universitas;
 use App\Models\Jurusan;
-use App\Models\Divisi;
 use App\Models\AppNotification;
 use App\Mail\PengajuanMagangBaruMail;
 use Illuminate\Support\Facades\Mail;
@@ -27,9 +26,8 @@ class PengajuanMagangPublicController extends Controller
     {
         $universitas = Universitas::orderBy('nama_universitas')->get();
         $jurusan = Jurusan::orderBy('nama_jurusan')->get();
-        $divisi = Divisi::orderBy('nama_divisi')->get();
 
-        return view('magang.daftar', compact('universitas', 'jurusan', 'divisi'));
+        return view('magang.daftar', compact('universitas', 'jurusan'));
     }
 
     /**
@@ -50,7 +48,7 @@ class PengajuanMagangPublicController extends Controller
             // Akademik & Penempatan
             'universitas_id'          => 'required',
             'jurusan_id'              => 'required',
-            'divisi_id'               => 'required|exists:divisi,id_divisi',
+            'divisi_id'               => 'nullable|exists:divisi,id_divisi',
             'tanggal_mulai'           => 'required|date',
             'tanggal_selesai'         => 'required|date|after_or_equal:tanggal_mulai',
 
@@ -69,7 +67,6 @@ class PengajuanMagangPublicController extends Controller
             'no_telepon.required'      => 'Nomor telepon / WhatsApp wajib diisi.',
             'universitas_id.required'  => 'Pilih universitas / kampus asal.',
             'jurusan_id.required'      => 'Pilih jurusan / program studi.',
-            'divisi_id.required'       => 'Pilih divisi penempatan yang dituju.',
             'divisi_id.exists'         => 'Divisi yang dipilih tidak valid.',
             'tanggal_mulai.required'   => 'Rencana tanggal mulai magang wajib diisi.',
             'tanggal_selesai.required' => 'Rencana tanggal selesai magang wajib diisi.',
@@ -175,7 +172,7 @@ class PengajuanMagangPublicController extends Controller
             // B. Buat Pengajuan Magang dengan status 'Menunggu Verifikasi'
             $pengajuan = PengajuanMagang::create([
                 'mahasiswa_id'     => $mahasiswa->id_mhs,
-                'divisi_id'        => $request->divisi_id,
+                'divisi_id'        => $request->filled('divisi_id') ? $request->divisi_id : null,
                 'nama_pembimbing'  => null,
                 'pembimbing_id'    => null,
                 'tanggal_mulai'    => $request->tanggal_mulai,
@@ -189,13 +186,16 @@ class PengajuanMagangPublicController extends Controller
 
             // C. Kirim notifikasi sistem ke para Admin & Super Admin
             try {
-                $divisiName = $pengajuan->divisi->nama_divisi ?? 'Divisi Terkait';
+                $divisiName = $pengajuan->divisi->nama_divisi ?? null;
+                $notifPesan = $divisiName
+                    ? "{$request->nama_lengkap} ({$request->nim}) telah mengajukan permohonan magang di {$divisiName}."
+                    : "{$request->nama_lengkap} ({$request->nim}) telah mengajukan permohonan magang baru.";
                 $admins = User::whereIn('role', ['Admin', 'Super Admin'])->get();
                 foreach ($admins as $adminUser) {
                     AppNotification::send(
                         $adminUser->id_users,
                         'Pengajuan Magang Baru',
-                        "{$request->nama_lengkap} ({$request->nim}) telah mengajukan permohonan magang di {$divisiName}.",
+                        $notifPesan,
                         'info',
                         route('admin.detail', $pengajuan->id_pengajuan)
                     );

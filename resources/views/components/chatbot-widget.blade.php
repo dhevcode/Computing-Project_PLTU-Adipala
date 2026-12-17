@@ -639,8 +639,9 @@
                         ? `Halo <strong>${currentUserName || 'Rekan Mahasiswa'}</strong>! 👋<br>Selamat datang di layanan <strong>Asisten Virtual PLTU Adipala</strong>. Silakan pilih topik informasi di bawah ini:`
                         : `Halo! Selamat datang di <strong>Portal Magang PLTU Adipala</strong>. 👋<br>Ada yang dapat kami bantu seputar pengajuan dan magang? Silakan klik pertanyaan di bawah ini:`;
 
-                    appendBotMessage(greetingText);
-                    renderFaqButtons(faqQuestions);
+                    const greetingMsg = appendBotMessage(greetingText, false);
+                    renderFaqButtons(faqQuestions, false);
+                    scrollToElement(greetingMsg);
                 }
             })
             .catch(err => {
@@ -650,7 +651,10 @@
     }
 
     // ================= 3. RENDER FAQ BUTTONS =================
-    function renderFaqButtons(questions) {
+    function renderFaqButtons(questions, autoScroll = true) {
+        const oldOptions = document.getElementById('current-faq-options');
+        if (oldOptions) oldOptions.remove();
+
         const block = document.createElement('div');
         block.className = 'faq-options-block';
         block.id = 'current-faq-options';
@@ -674,13 +678,17 @@
         });
 
         messagesContainer.appendChild(block);
-        scrollToBottom();
+        if (autoScroll) {
+            scrollToElement(block);
+        }
     }
 
     // ================= 4. HANDLE QUESTION CLICK =================
     function handleQuestionClick(faqId, questionText) {
         const oldOptions = document.getElementById('current-faq-options');
         if (oldOptions) oldOptions.remove();
+        const oldNav = document.getElementById('post-answer-nav');
+        if (oldNav) oldNav.remove();
 
         appendUserMessage(questionText);
         showTypingIndicator();
@@ -698,8 +706,9 @@
             removeTypingIndicator();
             if (data.success && data.faq) {
                 const answerHtml = `<strong>[${data.faq.kode}] ${data.faq.pertanyaan}</strong><br><br>${data.faq.jawaban}`;
-                appendBotMessage(answerHtml);
+                const answerMsg = appendBotMessage(answerHtml, false);
                 renderPostAnswerNavigation();
+                scrollToElement(answerMsg);
             } else {
                 appendBotMessage('Mohon maaf, jawaban tidak ditemukan.');
                 renderFaqButtons(faqQuestions);
@@ -714,6 +723,9 @@
 
     // Post-Answer Nav
     function renderPostAnswerNavigation() {
+        const oldNav = document.getElementById('post-answer-nav');
+        if (oldNav) oldNav.remove();
+
         const navWrapper = document.createElement('div');
         navWrapper.className = 'post-answer-nav';
         navWrapper.id = 'post-answer-nav';
@@ -736,13 +748,10 @@
         navWrapper.appendChild(btnAgain);
         navWrapper.appendChild(btnRestart);
         messagesContainer.appendChild(navWrapper);
-
-        renderFaqButtons(faqQuestions);
-        scrollToBottom();
     }
 
     // ================= 5. MESSAGE UTILITIES =================
-    function appendBotMessage(html) {
+    function appendBotMessage(html, autoScroll = true) {
         const msg = document.createElement('div');
         msg.className = 'chat-msg bot';
         const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -754,7 +763,10 @@
             </div>
         `;
         messagesContainer.appendChild(msg);
-        scrollToBottom();
+        if (autoScroll) {
+            scrollToBottom();
+        }
+        return msg;
     }
 
     function appendUserMessage(text) {
@@ -799,6 +811,14 @@
 
     function scrollToBottom() {
         setTimeout(() => { messagesContainer.scrollTop = messagesContainer.scrollHeight; }, 30);
+    }
+
+    function scrollToElement(el) {
+        if (!el) return;
+        setTimeout(() => {
+            const targetTop = Math.max(0, el.offsetTop - messagesContainer.offsetTop - 12);
+            messagesContainer.scrollTo({ top: targetTop, behavior: 'smooth' });
+        }, 30);
     }
 
     function escapeHtml(string) {

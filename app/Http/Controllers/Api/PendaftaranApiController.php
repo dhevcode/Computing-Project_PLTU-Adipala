@@ -64,7 +64,7 @@ class PendaftaranApiController extends ApiController
             'jurusan_id' => 'required',
             'nama_universitas_baru' => 'required_if:universitas_id,new|nullable|string|max:150',
             'nama_jurusan_baru' => 'required_if:jurusan_id,new|nullable|string|max:100',
-            'divisi_id' => 'required|exists:divisi,id_divisi',
+            'divisi_id' => 'nullable|exists:divisi,id_divisi',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
 
@@ -86,7 +86,6 @@ class PendaftaranApiController extends ApiController
             'jurusan_id.required' => 'Pilih jurusan / program studi.',
             'nama_universitas_baru.required_if' => 'Nama universitas / institusi baru wajib diisi.',
             'nama_jurusan_baru.required_if' => 'Nama program studi / jurusan baru wajib diisi.',
-            'divisi_id.required' => 'Pilih divisi penempatan yang dituju.',
             'divisi_id.exists' => 'Divisi yang dipilih tidak valid.',
             'tanggal_mulai.required' => 'Rencana tanggal mulai magang wajib diisi.',
             'tanggal_selesai.required' => 'Rencana tanggal selesai magang wajib diisi.',
@@ -138,7 +137,7 @@ class PendaftaranApiController extends ApiController
 
             $pengajuan = PengajuanMagang::create([
                 'mahasiswa_id' => $mahasiswa->id_mhs,
-                'divisi_id' => $request->divisi_id,
+                'divisi_id' => $request->filled('divisi_id') ? $request->divisi_id : null,
                 'nama_pembimbing' => null,
                 'pembimbing_id' => null,
                 'tanggal_mulai' => $request->tanggal_mulai,
@@ -152,12 +151,15 @@ class PendaftaranApiController extends ApiController
 
             // Notifikasi sistem ke Admin & Super Admin (sama dengan web)
             try {
-                $divisi = $pengajuan->divisi->nama_divisi ?? 'Divisi Terkait';
+                $divisi = $pengajuan->divisi->nama_divisi ?? null;
+                $notifPesan = $divisi
+                    ? "{$request->nama_lengkap} ({$request->nim}) telah mengajukan permohonan magang di {$divisi}."
+                    : "{$request->nama_lengkap} ({$request->nim}) telah mengajukan permohonan magang baru.";
                 foreach (User::whereIn('role', ['Admin', 'Super Admin'])->get() as $admin) {
                     AppNotification::send(
                         $admin->id_users,
                         'Pengajuan Magang Baru',
-                        "{$request->nama_lengkap} ({$request->nim}) telah mengajukan permohonan magang di {$divisi}.",
+                        $notifPesan,
                         'info',
                         route('admin.detail', $pengajuan->id_pengajuan)
                     );

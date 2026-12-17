@@ -428,6 +428,7 @@
                 <div class="modal-form-group">
                     <label>Divisi Penempatan Magang <span class="req">*</span></label>
                     <select name="divisi_id" required>
+                        <option value="">-- Pilih Divisi Penempatan --</option>
                         @foreach($divisis as $div)
                             <option value="{{ $div->id_divisi }}" {{ (old('divisi_id', $pengajuan->divisi_id) == $div->id_divisi) ? 'selected' : '' }}>{{ $div->nama_divisi }}</option>
                         @endforeach

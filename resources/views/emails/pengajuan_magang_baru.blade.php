@@ -112,9 +112,9 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="color: #64748b; font-weight: 600;">Divisi Penempatan Dituju</td>
+                                    <td style="color: #64748b; font-weight: 600;">Divisi Penempatan</td>
                                     <td style="color: #0b5cab; font-weight: 700;">
-                                        {{ $pengajuan->divisi->nama_divisi ?? 'Divisi Terkait' }}
+                                        {{ $pengajuan->divisi->nama_divisi ?? 'Belum ditentukan (menunggu penempatan Admin)' }}
                                     </td>
                                 </tr>
                                 <tr style="background-color: #f8fafc;">

@@ -222,6 +222,7 @@
                     <div class="form-group">
                         <label>Divisi Penempatan <span style="color: var(--error-text);">*</span></label>
                         <select name="divisi_id" id="select_divisi" class="d-none custom-select" required>
+                            <option value="" disabled {{ old('divisi_id', $pengajuan->divisi_id) ? '' : 'selected' }}>-- Pilih Divisi Penempatan --</option>
                             @foreach($divisi as $d)
                                 <option value="{{ $d->id_divisi }}" {{ old('divisi_id', $pengajuan->divisi_id) == $d->id_divisi ? 'selected' : '' }}>{{ $d->nama_divisi }}</option>
                             @endforeach
